@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم برنداتك | إدارة المخزون والمبيعات السحابية</title>
+    <!-- Tailwind CSS للواجهات الاحترافية -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة تصدير ملفات الـ Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // 🛡️ حماية الصفحة: التأكد من تسجيل الدخول أولاً من صفحة auth.html
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            alert("عذراً، يجب تسجيل الدخول أولاً للوصول إلى الحسابات!");
+            window.location.href = "auth.html"; // يرجعه لصفحة اللوجن فوراً
+        }
+    </script>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col" style="background-color: #FBF9F6; font-family: 'Cairo', sans-serif;">
+
+    <!-- الهيدر الفخم الموحد لبرنداتك -->
+    <header class="bg-[#111111] text-white py-6 px-8 shadow-md flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-black tracking-tight">برنداتك<span class="text-[#C5A880]">.</span></h1>
+            <p class="text-xs text-gray-400 mt-1">نظام إدارة المخزون وحساب الأرباح الصافية (Firebase السحابي)</p>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="bg-[#222222] border border-gray-800 px-4 py-2 rounded-lg text-sm text-gray-300">
+                مرحباً، <span class="text-[#C5A880] font-bold">محمود الحسيني</span>
+            </div>
+            <!-- زرار تسجيل الخروج والعودة لصفحة auth.html -->
+            <button onclick="logoutUser()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1">
+                <span>🚪</span> تسجيل الخروج
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-8 max-w-7xl mx-auto w-full space-y-8">
+        
+        <!-- أولاً: لوحة الكروت الذكية (Dashboard Reports) -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+                <span class="text-xs text-gray-400 font-bold uppercase">إجمالي المبيعات</span>
+                <span id="totalSales" class="text-2xl font-black text-[#111111] mt-2">0 ج.م</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between border-r-4 border-r-green-500">
+                <span class="text-xs text-gray-400 font-bold uppercase">صافي الأرباح</span>
+                <span id="netProfitTotal" class="text-2xl font-black text-green-600 mt-2">0 ج.م</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+                <span class="text-xs text-gray-400 font-bold uppercase">مصاريف الشحن والشنط</span>
+                <span id="totalExpenses" class="text-2xl font-black text-gray-700 mt-2">0 ج.م</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between border-b-4 border-b-blue-500">
+                <span class="text-xs text-gray-400 font-bold uppercase">إجمالي القطع المباعة</span>
+                <span id="totalSoldPieces" class="text-3xl font-black text-blue-600 mt-2">0</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between border-b-4 border-b-amber-500">
+                <span class="text-xs text-gray-400 font-bold uppercase">إجمالي قطع المخزون</span>
+                <span id="totalStockPieces" class="text-3xl font-black text-amber-600 mt-2">0</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- ثانياً: فورم تسجيل قطعة / شحنة جديدة -->
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm lg:col-span-1 space-y-4">
+                <h3 class="text-lg font-bold text-[#111111] border-b pb-2 flex items-center gap-2">
+                    <span>📝</span> تسجيل قطعة / شحنة جديدة
+                </h3>
+                <form id="orderForm" class="space-y-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-gray-500 mb-1">كود المنتج</label>
+                            <input type="text" id="prodCode" required class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880]" placeholder="مثال: B101">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">عدد القطع</label>
+                            <input type="number" id="prodQty" min="1" value="1" required class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880] text-center font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">اسم المنتج</label>
+                        <input type="text" id="prodName" required class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880]" placeholder="مثال: بيجاما صيفي تركي">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">سعر الجملة للقطعة</label>
+                            <input type="number" id="wholesalePrice" required class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880]" placeholder="0">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">سعر البيع للقطعة</label>
+                            <input type="number" id="sellingPrice" required class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880]" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">شحن الأوردر بالكامل</label>
+                            <input type="number" id="shippingCost" value="0" class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">مصاريف الشنط الإجمالية</label>
+                            <input type="number" id="bagsCost" value="0" class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880]">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">حالة الكمية الحالية</label>
+                        <select id="orderStatus" class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-[#C5A880] bg-white font-bold">
+                            <option value="بالمخزون" class="text-amber-600 font-bold">📦 دخلت المخزون (لم تُباع بعد)</option>
+                            <option value="تم البيع" class="text-green-600 font-bold">💰 تم البيع بالكامل فوراً</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-[#111111] hover:bg-[#222222] text-white font-bold py-3 px-4 rounded-lg text-sm transition shadow-md flex justify-center items-center gap-2">
+                        <span>💾</span> حفظ سحابياً في Firebase
+                    </button>
+                </form>
+            </div>
+
+            <!-- ثالثاً: جدول عرض حركة المخزون والمبيعات السحابية -->
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm lg:col-span-2 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-2 gap-2">
+                    <h3 class="text-lg font-bold text-[#111111] flex items-center gap-2">
+                        📋 حركة المخزون والمبيعات المزامنة حياً
+                    </h3>
+                    <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition shadow-sm">
+                        <span>📊</span> تصدير البيانات إلى Excel
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto max-h-[430px]">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-400 text-xs font-bold uppercase border-b border-gray-100">
+                                <th class="p-3">الكود/الاسم/التاريخ</th>
+                                <th class="p-3 text-center">القطع</th>
+                                <th class="p-3">الجملة</th>
+                                <th class="p-3">البيع</th>
+                                <th class="p-3 text-green-600">إجمالي الصافي</th>
+                                <th class="p-3 text-center">الحالة</th>
+                                <th class="p-3 text-center">إجراءات التحكم</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody" class="text-sm divide-y divide-gray-50">
+                            <tr><td colspan="7" class="text-center p-4 text-gray-400">جاري الاتصال بـ Firebase...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-100 text-center py-4 text-xs text-gray-400 font-medium">
+        جميع الحقوق محفوظة © مكتب الحسيني للخدمات الإلكترونية 2026
+    </footer>
+
+    <!-- استدعاء مكتبات Firebase المتوافقة مع المتصفحات -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // تم دمج بيانات الـ Firebase الخاصة بمحمود الحسيني
+        const firebaseConfig = {
+            apiKey: "AIzaSyAeiCGB4k_O18w5HwuWYsYHYqMYPv9Ubis",
+            authDomain: "brandatak-system.firebaseapp.com",
+            databaseURL: "https://brandatak-system-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "brandatak-system",
+            storageBucket: "brandatak-system.appspot.com",
+            messagingSenderId: "11174929235",
+            appId: "1:11174929235:web:82d3a2d2aa800b1f6bc7a6"
+        };
+
+        // تشغيل الفايربيز
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        let allItems = {};
+
+        // المزامنة الحية
+        db.ref("orders").on("value", (snapshot) => {
+            allItems = snapshot.val() || {};
+            updateDashboardAndTable(allItems);
+        }, (error) => {
+            console.error("خطأ في جلب البيانات:", error);
+        });
+
+        // فورم الحفظ والإرسال للفايربيز
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const code = document.getElementById('prodCode').value.trim();
+            const qty = parseInt(document.getElementById('prodQty').value) || 1;
+            const name = document.getElementById('prodName').value.trim();
+            const wholesalePrice = parseFloat(document.getElementById('wholesalePrice').value) || 0;
+            const sellingPrice = parseFloat(document.getElementById('sellingPrice').value) || 0;
+            const shipping = parseFloat(document.getElementById('shippingCost').value) || 0;
+            const bags = parseFloat(document.getElementById('bagsCost').value) || 0;
+            const status = document.getElementById('orderStatus').value;
+            
+            const netProfit = ((sellingPrice - wholesalePrice) * qty) - (shipping + bags);
+            const today = new Date();
+            const formattedDate = `${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}`;
+
+            const orderData = {
+                date: formattedDate,
+                code: code,
+                qty: qty,
+                name: name,
+                wholesalePrice: wholesalePrice,
+                sellingPrice: sellingPrice,
+                shipping: shipping,
+                bags: bags,
+                netProfit: netProfit,
+                status: status 
+            };
+
+            db.ref("orders").push(orderData)
+            .then(() => {
+                alert('✅ تم الحفظ سحابياً بنجاح وسمّع في السيرفر!');
+                document.getElementById('orderForm').reset();
+                document.getElementById('prodQty').value = "1";
+                document.getElementById('orderStatus').value = "بالمخزون";
+            }).catch(err => alert("❌ فشل الرفع: " + err.message));
+        });
+
+        // تحديث الواجهة والكروت
+        function updateDashboardAndTable(itemsObject) {
+            const tbody = document.getElementById('salesTableBody');
+            tbody.innerHTML = '';
+
+            const keys = Object.keys(itemsObject);
+
+            if(keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-gray-400">لا توجد بيانات مسجلة سحابياً. ابدأ بالإدخال!</td></tr>`;
+                document.getElementById('totalSales').innerText = '0 ج.م';
+                document.getElementById('netProfitTotal').innerText = '0 ج.م';
+                document.getElementById('totalExpenses').innerText = '0 ج.م';
+                document.getElementById('totalSoldPieces').innerText = '0';
+                document.getElementById('totalStockPieces').innerText = '0';
+                return;
+            }
+
+            let totalSalesSum = 0;
+            let netProfitSum = 0;
+            let totalExpensesSum = 0;
+            let soldPiecesCount = 0;  
+            let stockPiecesCount = 0; 
+
+            keys.forEach(key => {
+                const item = itemsObject[key];
+
+                if (item.status === "تم البيع") {
+                    soldPiecesCount += item.qty;
+                    totalSalesSum += (item.sellingPrice * item.qty);
+                    netProfitSum += item.netProfit;
+                    totalExpensesSum += (item.shipping + item.bags);
+                } else {
+                    stockPiecesCount += item.qty;
+                }
+
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50 font-medium text-gray-700";
+                
+                const statusBadge = item.status === "تم البيع" 
+                    ? `<span class="bg-green-100 text-green-800 text-xs px-2.5 py-1 rounded-full font-bold">💰 تم البيع</span>`
+                    : `<span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold">📦 بالمخزون</span>`;
+
+                const actionButton = item.status === "بالمخزون"
+                    ? `<button onclick="askSellQty('${key}', ${item.qty})" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-2 py-1 rounded shadow-sm transition">تأكيد البيع 💸</button>`
+                    : `<span class="text-gray-400 text-xs">✓ مكتمل</span>`;
+
+                row.innerHTML = `
+                    <td class="p-3">
+                        <div class="font-bold text-[#111111]">${item.name}</div>
+                        <div class="text-xs text-gray-400 font-mono">${item.code} | ${item.date}</div>
+                    </td>
+                    <td class="p-3 text-center font-black text-gray-900">${item.qty}</td>
+                    <td class="p-3 text-xs">${item.wholesalePrice} ج.م</td>
+                    <td class="p-3 text-xs">${item.sellingPrice} ج.م</td>
+                    <td class="p-3 text-xs font-bold ${item.status === 'تم البيع' ? 'text-green-600' : 'text-gray-400'}">
+                        ${item.status === 'تم البيع' ? item.netProfit + ' ج.م' : '--'}
+                    </td>
+                    <td class="p-3 text-center">${statusBadge}</td>
+                    <td class="p-3 text-center space-x-2 space-x-reverse">
+                        ${actionButton}
+                        <button onclick="deleteItem('${key}')" class="text-red-500 hover:text-red-700 text-xs font-bold mr-2">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('totalSales').innerText = totalSalesSum + ' ج.م';
+            document.getElementById('netProfitTotal').innerText = netProfitSum + ' ج.م';
+            document.getElementById('totalExpenses').innerText = totalExpensesSum + ' ج.م';
+            document.getElementById('totalSoldPieces').innerText = soldPiecesCount;
+            document.getElementById('totalStockPieces').innerText = stockPiecesCount;
+        }
+
+        // البيع بالقطعة وتحديث السحابة
+        function askSellQty(key, currentQty) {
+            let sellQtyInput = prompt(`المخزن فيه ${currentQty} قطع.\nعايز تبيع كام قطعة؟`, currentQty);
+            if (sellQtyInput === null) return;
+            
+            let sellQty = parseInt(sellQtyInput);
+            if (isNaN(sellQty) || sellQty <= 0 || sellQty > currentQty) {
+                alert("⚠️ يرجى إدخال عدد قطع صحيح!");
+                return;
+            }
+
+            const item = allItems[key];
+            const today = new Date();
+            const formattedDate = `${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}`;
+
+            if (sellQty === currentQty) {
+                db.ref("orders/" + key).update({
+                    status: "تم البيع",
+                    date: formattedDate,
+                    netProfit: ((item.sellingPrice - item.wholesalePrice) * item.qty) - (item.shipping + item.bags)
+                });
+            } else {
+                const updatedQty = currentQty - sellQty;
+                db.ref("orders/" + key).update({
+                    qty: updatedQty,
+                    netProfit: ((item.sellingPrice - item.wholesalePrice) * updatedQty) - (item.shipping + item.bags)
+                });
+
+                db.ref("orders").push({
+                    date: formattedDate,
+                    code: item.code,
+                    qty: sellQty,
+                    name: item.name,
+                    wholesalePrice: item.wholesalePrice,
+                    sellingPrice: item.sellingPrice,
+                    shipping: 0,
+                    bags: 0,
+                    netProfit: (item.sellingPrice - item.wholesalePrice) * sellQty,
+                    status: "تم البيع"
+                });
+            }
+        }
+
+        // حذف من الفايربيز
+        function deleteItem(key) {
+            if(confirm('هل أنت متأكد من حذف هذه القطعة نهائياً من السيرفر؟')) {
+                db.ref("orders/" + key).remove();
+            }
+        }
+
+        // تصدير إكسيل
+        function exportToExcel() {
+            const keys = Object.keys(allItems);
+            if(keys.length === 0) { alert('لا توجد بيانات!'); return; }
+
+            const excelData = keys.map(k => ({
+                "التاريخ": allItems[k].date,
+                "كود المنتج": allItems[k].code,
+                "اسم المنتج": allItems[k].name,
+                "الكمية": allItems[k].qty,
+                "سعر الجملة": allItems[k].wholesalePrice,
+                "سعر البيع": allItems[k].sellingPrice,
+                "الصافي": allItems[k].netProfit,
+                "الحالة": allItems[k].status
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "مبيعات فايربيز");
+            XLSX.writeFile(workbook, `برنداتك_سحابي_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // دالة تسجيل الخروج وحذف الجلسة
+        function logoutUser() {
+            localStorage.removeItem("isLoggedIn");
+            window.location.href = "auth.html";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+:صفحة كاشير الشحن وتجميع البيانات:checkout.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الشراء والشحن | متجر براندك</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #f8f9fa; color: #333; padding-bottom: 40px; }
+        .container { width: 90%; max-width: 1100px; margin: 0 auto; }
+        
+        /* الهيدر */
+        .main-header { background: #fff; padding: 15px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        .main-header .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo h1 { font-size: 26px; font-weight: 900; }
+        .logo h1 span { color: #ff5722; }
+        .back-btn { text-decoration: none; color: #ff5722; font-weight: 700; }
+
+        /* تقسيم الصفحة */
+        .checkout-layout { display: grid; grid-template-columns: 1fr 400px; gap: 30px; }
+        
+        /* فورمة البيانات */
+        .form-side, .summary-side { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #111; display: flex; align-items: center; gap: 10px; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none; font-size: 14px; transition: 0.3s; }
+        .form-control:focus { border-color: #ff5722; }
+
+        /* ملخص الفاتورة */
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 15px; font-weight: 600; }
+        .summary-total { border-top: 2px dashed #eee; padding-top: 15px; margin-top: 15px; font-size: 18px; font-weight: 900; color: #ff5722; }
+        
+        .btn-submit-order { width: 100%; padding: 15px; background-color: #25d366; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; box-shadow: 0 4px 12px rgba(37,211,102,0.2); }
+        .btn-submit-order:hover { background-color: #20ba56; }
+
+        @media (max-width: 768px) { .checkout-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="container">
+            <div class="logo"><h1>براندك<span>.</span></h1></div>
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-right"></i> العودة للموقع</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="checkout-layout">
+            
+            <!-- اليمن: فورم بيانات الشحن -->
+            <div class="form-side">
+                <h2 class="section-title"><i class="fas fa-truck"></i> بيانات الشحن والتوصيل</h2>
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>الاسم بالكامل *</label>
+                        <input type="text" id="cust-name" class="form-control" placeholder="اكتب اسمك الثلاثي" required>
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف المحمول *</label>
+                        <input type="tel" id="cust-phone" class="form-control" placeholder="رقم متاح عليه واتساب أو اتصال" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المحافظة *</label>
+                        <select id="cust-city" class="form-control" onchange="updateShipping()" required>
+                            <option value="" disabled selected>اختر محافظتك</option>
+                            <option value="القاهرة والجيزة" data-cost="50">القاهرة والجيزة (شحن 50 ج.م)</option>
+                            <option value="الإسكندرية" data-cost="60">الإسكندرية (شحن 60 ج.م)</option>
+                            <option value="وجه بحري" data-cost="70">محافظات وجه بحري (شحن 70 ج.م)</option>
+                            <option value="وجه قبلي والصعيد" data-cost="80">محافظات الصعيد ووجه قبلي (شحن 80 ج.م)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>العنوان بالتفصيل *</label>
+                        <input type="text" id="cust-address" class="form-control" placeholder="اسم الشارع / رقم العمارة / الدور / علامة مميزة" required>
+                    </div>
+                </form>
+            </div>
+
+            <!-- اليسار: ملخص الحساب -->
+            <div class="summary-side">
+                <h2 class="section-title"><i class="fas fa-shopping-bag"></i> ملخص الفاتورة</h2>
+                
+                <div class="summary-row">
+                    <span>قيمة المشتريات:</span>
+                    <span><span id="subtotal-val">400</span> ج.م</span>
+                </div>
+                <div class="summary-row">
+                    <span>تكلفة الشحن:</span>
+                    <span><span id="shipping-val">0</span> ج.م</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>الإجمالي النهائي:</span>
+                    <span><span id="total-val">400</span> ج.م</span>
+                </div>
+
+                <a href="#" class="btn-submit-order" onclick="sendFinalOrder(event)">
+                    <i class="fab fa-whatsapp"></i> تأكيد وإرسال الأوردر عبر الواتساب
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // كود ديناميكي لحساب الشحن تلقائياً
+        let itemPrice = 400; // قيمة افتراضية للمشتريات تتبدل حسب اختيار العميل
+        
+        function updateShipping() {
+            const select = document.getElementById('cust-city');
+            const shippingCost = parseInt(select.options[select.selectedIndex].getAttribute('data-cost')) || 0;
+            
+            document.getElementById('shipping-val').innerText = shippingCost;
+            document.getElementById('total-val').innerText = itemPrice + shippingCost;
+        }
+
+        function sendFinalOrder(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const city = document.getElementById('cust-city').value;
+            const address = document.getElementById('cust-address').value;
+            const shipping = document.getElementById('shipping-val').innerText;
+            const total = document.getElementById('total-val').innerText;
+
+            if(!name || !phone || !city || !address) {
+                alert("برجاء ملء كافة الحقول المطلوبة أولاً لشحن أوردرك!");
+                return;
+            }
+
+            const merchantWhatsApp = "201012345678"; // ضع رقمك هنا
+
+            const msg = `طلب جديد من متجر براندك 📦🚀\n\n` +
+                        `👤 اسم العميل: *${name}*\n` +
+                        `📞 رقم الهاتف: *${phone}*\n` +
+                        `📍 المحافظة: *${city}*\n` +
+                        `🏠 العنوان: *${address}*\n\n` +
+                        `💵 قيمة البضاعة: *${itemPrice} ج.م*\n` +
+                        `🚚 مصاريف الشحن: *${shipping} ج.م*\n` +
+                        `💰 الإجمالي المطلوب: *${total} ج.م*\n\n` +
+                        `برجاء مراجعة الطلب وتأكيده لشحنه فوراً!`;
+
+            window.open(`https://api.whatsapp.com/send?phone=${merchantWhatsApp}&text=${encodeURIComponent(msg)}`, '_blank');
+        }
+    </script>
+</body>
+</html>

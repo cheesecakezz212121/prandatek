@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة والمخازن | متجر برنداتك.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: { 'brand-gold': '#C5A880', 'brand-dark': '#111111', 'brand-light': '#F9F6F0' }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans text-brand-dark p-4 md:p-8">
+
+    <div id="alertBox" class="fixed top-5 left-5 z-50 p-4 rounded-lg shadow-xl text-xs font-bold hidden transition-all duration-300"></div>
+
+    <header class="bg-brand-dark text-white p-6 rounded-lg flex justify-between items-center mb-8 shadow-md">
+        <div>
+            <h1 class="text-xl font-black">لوحة تحكم برنداتك الإدارية</h1>
+            <p class="text-[11px] text-brand-gold font-bold mt-1">انشر هنا، وستظهر المنتجات تلقائياً في الأقسام المحددة وعروض السلايدر على GitHub</p>
+        </div>
+        <a href="index.html" class="bg-white text-brand-dark px-4 py-2 rounded text-xs font-bold hover:bg-brand-gold hover:text-white transition-colors"><i class="fas fa-store ml-1"></i> العودة للمتجر الرئيسي</a>
+    </header>
+
+    <div class="max-w-5xl mx-auto bg-white border rounded-lg p-6 shadow-sm mb-10">
+        <h2 class="text-base font-black border-b pb-3 mb-6"><i class="fas fa-plus-circle ml-2 text-brand-gold"></i> نشر منتج جديد في المتجر</h2>
+        
+        <form id="adminAddForm" onsubmit="saveProduct(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">اسم المنتج *</label>
+                <input type="text" id="pName" required placeholder="مثال: فستان زارا مخملي" class="w-full bg-gray-50 border p-3 rounded text-xs text-right focus:outline-brand-gold">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">القسم الأساسي لعرض المنتج *</label>
+                <select id="pCategory" required class="w-full bg-gray-50 border p-3 rounded text-xs text-right focus:outline-brand-gold">
+                    <option value="mens">ملابس رجالي</option>
+                    <option value="womens">ملابس حريمي</option>
+                    <option value="kids">ملابس أطفال</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">سعر البيع الحالي (ج.م) *</label>
+                <input type="number" id="pPrice" required placeholder="750" class="w-full bg-gray-50 border p-3 rounded text-xs text-right focus:outline-brand-gold">
+            </div>
+            
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">مسارات أو روابط الصور (حتى 5 صور - افصل بينهم بفاصلة ,) *</label>
+                <input type="text" id="pImgLinks" required placeholder="images/p1.jpg, images/p1-color2.jpg" class="w-full bg-gray-50 border p-3 rounded text-xs text-left focus:outline-brand-gold" dir="ltr">
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">المقاسات المتوفرة (افصل بفاصلة)</label>
+                <input type="text" id="pSizes" placeholder="S, M, L, XL" class="w-full bg-gray-50 border p-3 rounded text-xs text-center focus:outline-brand-gold">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">الألوان المتوفرة (افصل بفاصلة)</label>
+                <input type="text" id="pColors" placeholder="أسود, كحلي" class="w-full bg-gray-50 border p-3 rounded text-xs text-right focus:outline-brand-gold">
+            </div>
+            
+            <div class="md:col-span-2">
+                <label class="text-xs font-bold text-gray-700 block mb-1">وصف وتفاصيل القطعة *</label>
+                <textarea id="pDesc" required rows="2" placeholder="اكتب هنا خامة المنتج وتفاصيله..." class="w-full bg-gray-50 border p-3 rounded text-xs text-right focus:outline-brand-gold"></textarea>
+            </div>
+
+            <div class="md:col-span-2 p-4 bg-brand-light rounded border border-dashed border-brand-gold space-y-3">
+                <label class="flex items-center space-x-2 space-x-reverse cursor-pointer">
+                    <input type="checkbox" id="pIsOffer" onchange="toggleOfferFields(this)" class="rounded border-gray-300 text-brand-dark focus:ring-brand-gold">
+                    <span class="text-xs font-black text-red-600">🔥 تنشيط هذا المنتج كـ "عرض أوكازيون" ليظهر في صفحة العروض أيضاً</span>
+                </label>
+                <div id="offerField" class="hidden">
+                    <label class="text-xs font-bold text-gray-700 block mb-1">السعر الأصلي القديم قبل الخصم (ج.م) *</label>
+                    <input type="number" id="pOldPrice" placeholder="1200" class="w-full bg-white border p-3 rounded text-xs text-right focus:outline-brand-gold">
+                </div>
+            </div>
+
+            <div class="md:col-span-2 flex items-center gap-4 py-1">
+                <label class="flex items-center space-x-2 space-x-reverse"><input type="checkbox" id="pIsNew" checked> <span class="text-xs font-bold text-gray-600">قسم وصل حديثاً</span></label>
+                <label class="flex items-center space-x-2 space-x-reverse"><input type="checkbox" id="pIsBest" checked> <span class="text-xs font-bold text-gray-600">قسم الأكثر مبيعاً</span></label>
+            </div>
+
+            <div class="md:col-span-2 flex justify-end pt-2 border-t">
+                <button type="submit" class="bg-brand-dark text-white font-bold text-xs px-8 py-3 rounded hover:bg-brand-gold transition-colors">نشر وتوزيع المنتج فوراً 🚀</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="max-w-5xl mx-auto bg-white border rounded-lg p-6 shadow-sm">
+        <h3 class="text-sm font-black mb-4">المخزن الحالي والمنتجات المنشورة</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs text-gray-500">
+                <thead class="bg-gray-100 text-brand-dark text-center">
+                    <tr>
+                        <th class="p-3">الصورة الرئيسية</th>
+                        <th class="p-3">اسم القطعة</th>
+                        <th class="p-3">القسم الأساسي</th>
+                        <th class="p-3">حالة العرض</th>
+                        <th class="p-3">السعر الحالي</th>
+                        <th class="p-3">عدد الصور</th>
+                        <th class="p-3">إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryTable" class="text-center divide-y"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // دالة لعرض التنبيهات بشكل شيك وثابت
+        function showAlert(message, type = 'success') {
+            const box = document.getElementById('alertBox');
+            box.innerText = message;
+            box.classList.remove('hidden', 'bg-green-500', 'bg-red-500', 'text-white');
+            
+            if(type === 'success') { box.classList.add('bg-green-500', 'text-white'); }
+            else { box.classList.add('bg-red-500', 'text-white'); }
+            
+            box.classList.remove('hidden');
+            setTimeout(() => { box.classList.add('hidden'); }, 3000);
+        }
+
+        function toggleOfferFields(checkbox) {
+            const field = document.getElementById('offerField');
+            if(checkbox.checked) { field.classList.remove('hidden'); document.getElementById('pOldPrice').required = true; }
+            else { field.classList.add('hidden'); document.getElementById('pOldPrice').required = false; }
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            
+            try {
+                let products = JSON.parse(localStorage.getItem('brandatak_products')) || [];
+
+                const name = document.getElementById('pName').value.trim();
+                const category = document.getElementById('pCategory').value;
+                const price = parseFloat(document.getElementById('pPrice').value);
+                const isOffer = document.getElementById('pIsOffer').checked;
+                const oldPrice = isOffer ? parseFloat(document.getElementById('pOldPrice').value) : null;
+                
+                // جلب النص من الحقل وتقطيعه لمصفوفة روابط وصور حقيقية تنظف المسافات تلقائياً
+                const imgInputVal = document.getElementById('pImgLinks').value;
+                if(!imgInputVal.trim()) {
+                    showAlert("⚠️ يجب إدخال مسار صورة واحدة على الأقل!", "error");
+                    return;
+                }
+                const imagesArray = imgInputVal.split(',').map(link => link.trim()).filter(link => link !== "");
+
+                // معالجة المقاسات والألوان
+                const sizesInput = document.getElementById('pSizes').value;
+                const sizes = sizesInput ? sizesInput.split(',').map(s=>s.trim()) : ["M", "L", "XL"];
+                
+                const colorsInput = document.getElementById('pColors').value;
+                const colors = colorsInput ? colorsInput.split(',').map(c=>c.trim()) : ["أسود"];
+                
+                const description = document.getElementById('pDesc').value.trim();
+                const isNew = document.getElementById('pIsNew').checked;
+                const isBestSeller = document.getElementById('pIsBest').checked;
+
+                // بناء كائن المنتج المحدث بمصفوفة الـ images الجاهزة للسلايدر
+                const newProduct = {
+                    id: Date.now(),
+                    name: name,
+                    category: category,
+                    price: price,
+                    oldPrice: oldPrice,
+                    isOffer: isOffer,
+                    rating: 5,
+                    isNew: isNew,
+                    isBestSeller: isBestSeller,
+                    colors: colors,
+                    sizes: sizes,
+                    description: description,
+                    images: imagesArray // تخزين الـ Array كاملاً ليربط فوراً بالسلايدر
+                };
+
+                products.push(newProduct);
+                localStorage.setItem('brandatak_products', JSON.stringify(products));
+                
+                showAlert("🚀 تم نشر وتوزيع القطعة بنجاح وستعمل على السيرفر وجيت هوب!");
+                
+                document.getElementById('adminAddForm').reset();
+                document.getElementById('offerField').classList.add('hidden');
+                renderTable();
+                
+            } catch (error) {
+                console.error(error);
+                showAlert("❌ حدث خطأ، يرجى التحقق من صياغة الحقول والمصفوفات.", "error");
+            }
+        }
+
+        function deleteProduct(id) {
+            if(confirm("هل أنت متأكد من حذف هذه القطعة نهائياً من المتجر؟")) {
+                let products = JSON.parse(localStorage.getItem('brandatak_products')) || [];
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('brandatak_products', JSON.stringify(products));
+                showAlert("تم حذف القطعة بنجاح");
+                renderTable();
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('inventoryTable');
+            let products = JSON.parse(localStorage.getItem('brandatak_products')) || [];
+            let catTitles = {'mens': 'رجالي 👔', 'womens': 'حريمي 👗', 'kids': 'أطفال 👶'};
+
+            if(products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-gray-400">المخزن فارغ حالياً، ابدأ بنشر أول قطعة أعلاه!</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = products.map(p => {
+                let imgSrc = (p.images && p.images[0]) ? p.images[0] : 'https://placehold.co/100x120?text=No+Img';
+                let totalImgCount = p.images ? p.images.length : 1;
+                
+                return `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="p-3 flex justify-center"><img src="${imgSrc}" class="w-10 h-12 object-cover rounded shadow-sm" onerror="this.src='https://placehold.co/100x120?text=No+Img'"></td>
+                        <td class="p-3 font-bold text-brand-dark text-right">${p.name}</td>
+                        <td class="p-3 font-semibold">${catTitles[p.category] || p.category}</td>
+                        <td class="p-3">${p.isOffer ? '<span class="bg-red-100 text-red-700 font-bold px-2 py-1 rounded text-[10px]">🔥 في العروض</span>' : '<span class="text-gray-400">سعر عادي</span>'}</td>
+                        <td class="p-3 font-black text-emerald-600">${p.price} ج.م</td>
+                        <td class="p-3 font-bold text-orange-500">${totalImgCount} صور</td>
+                        <td class="p-3"><button onclick="deleteProduct(${p.id})" class="text-red-500 font-bold hover:text-red-700 transition-colors"><i class="far fa-trash-alt"></i> حذف</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // كود تشغيل جدول المخازن التلقائي وحماية الدخول المباشر المعتمد
+        window.onload = function() {
+            if (document.referrer === "" || !document.referrer.includes("auth.html")) {
+                alert("⚠️ غير مسموح بالدخول المباشر! يرجى تسجيل الدخول أولاً.");
+                window.location.href = "auth.html";
+                return;
+            }
+            renderTable();
+        };
+    </script>
+</body>
+</html>

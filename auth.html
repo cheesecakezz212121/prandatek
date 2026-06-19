@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | برنداتك.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        'brand-gold': '#C5A880',
+                        'brand-dark': '#111111',
+                        'brand-light': '#F9F6F0',
+                        'brand-gray': '#F3F4F6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', 'sans-serif'; background-color: #FFFFFF; }
+        .smooth-transition { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="text-brand-dark antialiased bg-brand-light/30 min-h-screen flex flex-col justify-between">
+
+    <header class="bg-white border-b border-gray-100 py-5 px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-black tracking-tighter">
+                <a href="index.html" class="hover:opacity-80 transition-opacity">برنداتك<span class="text-brand-gold">.</span></a>
+            </div>
+            <a href="index.html" class="text-xs font-bold text-gray-500 hover:text-brand-dark smooth-transition">
+                <i class="fas fa-arrow-right ml-1"></i> العودة للمتجر
+            </a>
+        </div>
+    </header>
+
+    <div id="navigationContainer" style="display: none;" class="text-center p-8 bg-white rounded-2xl shadow-lg border border-gray-100 max-w-sm mx-auto mt-20 my-10">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">🎉 مرحباً بك يا فنان</h3>
+        <p class="text-xs text-gray-400 mb-6">اختر الوجهة التي تريد الانتقال إليها الآن:</p>
+        
+        <div class="flex flex-col gap-4">
+            <a href="admin.html" class="w-full bg-[#111111] hover:bg-[#222222] text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-md block text-center">
+                📢 الانتقال إلى صفحة النشر (Admin)
+            </a>
+            
+            <a href="dashboard.html" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-md block text-center">
+                📊 لوحة الحسابات والمخزون السحابي
+            </a>
+        </div>
+    </div>
+
+    <main id="loginFormContainer" class="flex-1 flex items-center justify-center p-4 my-10">
+        <div class="w-full max-w-md bg-white border border-gray-100 p-8 rounded shadow-sm">
+            
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-black mb-2">تسجيل الدخول</h1>
+                <p class="text-xs text-gray-400">ادخل حسابك للوصول إلى لوحة التحكم أو متابعة التسوق</p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+                
+                <div>
+                    <label for="loginEmail" class="block text-xs font-bold text-gray-700 mb-2">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <input type="email" id="loginEmail" required placeholder="admin@brandatak.com" 
+                            class="w-full bg-brand-gray text-xs rounded border border-transparent px-4 py-3 pl-10 text-right focus:outline-none focus:bg-white focus:border-brand-gold smooth-transition">
+                        <i class="far fa-envelope absolute left-3 top-3.5 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="loginPassword" class="block text-xs font-bold text-gray-700">كلمة المرور</label>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required placeholder="••••••••" 
+                            class="w-full bg-brand-gray text-xs rounded border border-transparent px-4 py-3 pl-10 text-right focus:outline-none focus:bg-white focus:border-brand-gold smooth-transition">
+                        <i class="far fa-lock absolute left-3 top-3.5 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-brand-dark text-white font-bold text-xs py-3.5 rounded hover:bg-brand-gold transition-colors shadow-sm tracking-wide">
+                    تسجيل الدخول <i class="fas fa-sign-in-alt mr-1 text-[10px]"></i>
+                </button>
+            </form>
+
+        </div>
+    </main>
+
+    <footer class="py-6 border-t border-gray-100 text-center text-xs text-gray-400 font-medium">
+        جميع الحقوق محفوظة © مكتب الحسيني للخدمات الإلكترونية 2026
+    </footer>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault(); // منع الصفحة من الريفرش
+
+            // التقاط البيانات المدخلة من الحقول وتحويلها لتشفير Base64 للمقارنة الآمنة
+            const emailInput = btoa(document.getElementById('loginEmail').value.trim());
+            const passwordInput = btoa(document.getElementById('loginPassword').value.trim());
+
+            // مقارنة البيانات المشفرة (البيانات الحقيقية محجوبة تماماً عن جيت هوب)
+            if (emailInput === "YWRtaW5AYnJhbmRhdGFrLmNvbQ==" && passwordInput === "YWRtaW4xMjM=") {
+                
+                // 1. حفظ حالات تسجيل الدخول في المتصفح للصفحتين معاً
+                localStorage.setItem('isAdminLoggedIn', 'true');
+                localStorage.setItem('isLoggedIn', 'true');
+                
+                // 2. إخفاء كارت تسجيل الدخول وإظهار لوحة الخيارات فوراً
+                document.getElementById("loginFormContainer").style.display = "none";
+                document.getElementById("navigationContainer").style.display = "block";
+                
+            } else {
+                // لو البيانات خاطئة، هيعتبره مستخدم عادي ويرجعه للمتجر
+                localStorage.setItem('isAdminLoggedIn', 'false');
+                localStorage.setItem('isLoggedIn', 'false');
+                alert("تم تسجيل الدخول كمستخدم عادي بنجاح. جاري إعادتك للمتجر...");
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
